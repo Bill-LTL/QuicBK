@@ -1,0 +1,111 @@
+#include "utils.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <stdarg.h>
+#include <time.h>
+#include <openssl/evp.h>
+
+
+//映射日誌級別到字符串
+static const char* level_strings[] = {
+    "INFO",
+    "WARN",
+    "ERROR"
+};
+
+void ucs_log(const char *log_file_path, LogLevel level, const char *module, const char *format, ...) {
+    
+    FILE *file = fopen(log_file_path, "a");
+    if (file == NULL) {
+        perror("無法打開日誌文件");
+        return;
+    }
+
+    //獲取當前系統時間
+    time_t now = time(NULL);
+    struct tm *t = localtime(&now);
+    char time_str[26];
+    strftime(time_str, sizeof(time_str), "%Y-%m-%d %H:%M:%S", t);
+
+    //寫入前綴信息[時間] [級別] [模塊]
+    fprintf(file, "[%s] [%s] [%s] ", time_str, level_strings[level], module);
+
+    //處理動態參數(Variadic Arguments)
+    va_list args;
+    va_start(args, format);
+    
+    vfprintf(file, format, args); //寫入文件
+    va_start(args, format);
+    
+    printf("[%s] [%s] [%s] ", time_str, level_strings[level], module);
+    vprintf(format, args); //輸出到終端機
+    printf("\n");
+    
+    va_end(args);
+    
+    //刷新緩衝區
+    fprintf(file, "\n");    
+    fflush(file);    
+    fclose(file);
+}
+
+int calculate_file_sha256(const char *file_path, char *output_buffer) {
+    FILE *file = fopen(file_path, "rb"); //以二進位唯讀模式打開
+    if (file == NULL) {
+        perror("無法打開檔案進行哈希計算");
+        return -1;
+    }
+
+    //初始化OpenSSL EVP上下文
+    EVP_MD_CTX *md_ctx = EVP_MD_CTX_new();
+    if (md_ctx == NULL) {
+        fclose(file);
+        return -1;
+    }
+
+    //指定使用SHA-256算法
+    if (EVP_DigestInit_ex(md_ctx, EVP_sha256(), NULL) != 1) {
+        EVP_MD_CTX_free(md_ctx);
+        fclose(file);
+        return -1;
+    }
+
+    //分塊讀取檔案，避免大檔案將內存撐爆（流式處理）
+    char buffer[4096];
+    size_t bytes_read;
+    while ((bytes_read = fread(buffer, 1, sizeof(buffer), file)) > 0) {
+        if (EVP_DigestUpdate(md_ctx, buffer, bytes_read) != 1) {
+            EVP_MD_CTX_free(md_ctx);
+            fclose(file);
+            return -1;
+        }
+    }
+
+    //計算最終的二進位哈希結果
+    unsigned char hash[EVP_MAX_MD_SIZE];
+    unsigned int hash_len;
+    if (EVP_DigestFinal_ex(md_ctx, hash, &hash_len) != 1) {
+        EVP_MD_CTX_free(md_ctx);
+        fclose(file);
+        return -1;
+    }
+
+    // 清理內存與關閉檔案
+    EVP_MD_CTX_free(md_ctx);
+    fclose(file);
+
+    //將二進位哈希值轉換為可讀的16進位字串
+    for (unsigned int i = 0; i < hash_len; i++) {
+        sprintf(&output_buffer[i * 2], "%02x", hash[i]);
+    }
+    output_buffer[hash_len * 2] = '\0'; // 補上字串結束符
+
+    return 0;
+}
+
+
+
+
+
+
+

@@ -1,0 +1,10 @@
+.vscode/
+
+.config
+*.out
+*.exe
+*.out
+*.o
+*.db
+*.db-shm
+*.db-wal
