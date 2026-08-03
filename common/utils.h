@@ -1,7 +1,8 @@
+#define CONFIG_FILE "config.json"
 #ifndef UCSB_UTILS_H
 #define UCSB_UTILS_H
 
-// 定義日誌級別
+//定義日誌級別
 typedef enum {
     LOG_INFO,
     LOG_WARN,

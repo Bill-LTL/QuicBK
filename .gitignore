@@ -8,3 +8,6 @@
 *.db
 *.db-shm
 *.db-wal
+ucs_server
+ucs_client
+*.log

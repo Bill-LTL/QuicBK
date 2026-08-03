@@ -1,0 +1,50 @@
+[
+    {
+        "name": "Firefox",
+        "id": "firefox",
+        "paths": [
+            {
+                "path": ".mozilla/firefox",
+                "type": "config",
+                "required": true
+            },
+            {
+                "path": ".cache/mozilla",
+                "type": "cache",
+                "required": false
+            }
+        ]
+    },
+    {
+        "name": "Google Chrome",
+        "id": "google_chrome",
+        "paths": [
+            {
+                "path": ".config/google-chrome",
+                "type": "config",
+                "required": true
+            },
+            {
+                "path": ".cache/google-chrome",
+                "type": "cache",
+                "required": false
+            }
+        ]
+    },
+    {
+        "name": "Visual Studio Code",
+        "id": "vscode",
+        "paths": [
+            {
+                "path": ".config/Code",
+                "type": "config",
+                "required": true
+            },
+            {
+                "path": ".vscode/extensions",
+                "type": "extensions",
+                "required": false
+            }
+        ]
+    }
+]

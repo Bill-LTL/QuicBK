@@ -1,4 +1,5 @@
 #include "utils.h"
+#include "cJSON.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdarg.h>
@@ -27,10 +28,10 @@ void ucs_log(const char *log_file_path, LogLevel level, const char *module, cons
     char time_str[26];
     strftime(time_str, sizeof(time_str), "%Y-%m-%d %H:%M:%S", t);
 
-    //寫入前綴信息[時間] [級別] [模塊]
+    //前綴信息      時間  等級  模組
     fprintf(file, "[%s] [%s] [%s] ", time_str, level_strings[level], module);
 
-    //處理動態參數(Variadic Arguments)
+    //處理動態參數
     va_list args;
     va_start(args, format);
     
