@@ -1,6 +1,6 @@
-#define CONFIG_FILE "config.json"
 #ifndef UCSB_UTILS_H
 #define UCSB_UTILS_H
+#define LOG_FILE "client.log"
 
 //定義日誌級別
 typedef enum {
