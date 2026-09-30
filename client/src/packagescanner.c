@@ -1,0 +1,40 @@
+#include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
+#include <stdbool.h>
+#include <unistd.h>
+#include "../lib/packagescanner.h"
+#include "../../common/utils.h"
+
+int dsystem(char* os_id) {
+    FILE *fp = fopen(OS_RELEASE_PATH, "r");
+
+    if(!fp)
+    {
+        ucs_log(LOG_FILE, LOG_ERROR, "PACKAGE_SCANNER", _("Open /etc/os-release ERROR"));
+        
+        return -1;
+    }
+
+    char line[128];
+
+    while(fgets(line,sizeof(line),fp))
+    {
+       if(strncmp(line,"ID=",3)==0)
+        {
+            fclose(fp);
+            line[strcspn(line, "\n")] = '\0';
+            strcpy(os_id, line + 3);
+            ucs_log(LOG_FILE, LOG_INFO, "PACKAGE_SCANNER", _("OS ID: %s"), os_id);
+            return 0;
+        }
+    }
+
+    fclose(fp);
+    ucs_log(LOG_FILE, LOG_ERROR, "PACKAGE_SCANNER", _("Failed to find OS ID"));
+    return -1;
+}
+
+int scan_packages(char* os_id) {
+   return 0; 
+}

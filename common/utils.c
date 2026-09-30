@@ -107,6 +107,3 @@ int calculate_file_sha256(const char *file_path, char *output_buffer) {
 
 
 
-
-
-

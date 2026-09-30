@@ -1,0 +1,50 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: zh_TW\n"
+
+msgid "Task list:"
+msgstr "任務列表："
+
+msgid "Task %d:"
+msgstr "任務 %d："
+
+msgid "App ID: %s"
+msgstr "軟體 ID：%s"
+
+msgid "Path: %s"
+msgstr "路徑：%s"
+
+msgid "Type: %s"
+msgstr "類型：%s"
+
+msgid "Added task: App ID: %s, App Name: %s, Path: %s, Type: %s"
+msgstr "新增任務：軟體 ID：%s，軟體名稱：%s，路徑：%s，類型：%s"
+
+msgid "Added optional task: App ID: %s, App Name: %s, Path: %s, Type: %s"
+msgstr "新增可選任務：軟體 ID：%s，軟體名稱：%s，路徑：%s，類型：%s"
+
+msgid "ID: %s, Name: %s"
+msgstr "ID：%s，名稱：%s"
+
+msgid "Path: %s, Type: %s, Required: %d"
+msgstr "路徑：%s，類型：%s，必要：%d"
+
+msgid "Failed to open index file: %s"
+msgstr "無法開啟索引檔案：%s"
+
+msgid "Failed to read index file: %s"
+msgstr "無法讀取索引檔案：%s"
+
+msgid "Failed to parse index file: %s"
+msgstr "無法解析索引檔案：%s"
+
+msgid "Failed to find OS ID"
+msgstr "找不到作業系統 ID"
+
+msgid "Can't open database: %s"
+msgstr "無法開啟資料庫：%s"
+
+msgid "Failed to fetch data: %s"
+msgstr "無法取得資料：%s"

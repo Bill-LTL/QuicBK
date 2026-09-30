@@ -1,0 +1,50 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: ja_JP\n"
+
+msgid "Task list:"
+msgstr "タスクリスト："
+
+msgid "Task %d:"
+msgstr "タスク %d："
+
+msgid "App ID: %s"
+msgstr "ソフトウェア ID：%s"
+
+msgid "Path: %s"
+msgstr "パス：%s"
+
+msgid "Type: %s"
+msgstr "種類：%s"
+
+msgid "Added task: App ID: %s, App Name: %s, Path: %s, Type: %s"
+msgstr "タスクを追加しました：ソフトウェア ID：%s、ソフトウェア名：%s、パス：%s、種類：%s"
+
+msgid "Added optional task: App ID: %s, App Name: %s, Path: %s, Type: %s"
+msgstr "オプションタスクを追加しました：ソフトウェア ID：%s、ソフトウェア名：%s、パス：%s、種類：%s"
+
+msgid "ID: %s, Name: %s"
+msgstr "ID：%s、名前：%s"
+
+msgid "Path: %s, Type: %s, Required: %d"
+msgstr "パス：%s、種類：%s、必須：%d"
+
+msgid "Failed to open index file: %s"
+msgstr "インデックスファイルを開けませんでした：%s"
+
+msgid "Failed to read index file: %s"
+msgstr "インデックスファイルを読み込めませんでした：%s"
+
+msgid "Failed to parse index file: %s"
+msgstr "インデックスファイルを解析できませんでした：%s"
+
+msgid "Failed to find OS ID"
+msgstr "OS ID が見つかりません"
+
+msgid "Can't open database: %s"
+msgstr "データベースを開けません：%s"
+
+msgid "Failed to fetch data: %s"
+msgstr "データを取得できませんでした：%s"
