@@ -25,3 +25,10 @@ int scan_packages(char* os_id);
 #define _(STRING) gettext(STRING)
 
 #endif
+
+#ifndef UCSB_LOG_H
+#define UCSB_LOG_H
+
+#include "../../common/utils.h"
+
+#endif

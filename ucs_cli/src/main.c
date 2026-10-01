@@ -1,11 +1,11 @@
 #include "utils.h"
-#include "../lib/index.h"
+#include "index.h"
 #include <stdio.h>
 #include <dirent.h>
 #include <string.h>
 #include <stdlib.h>
 #include <stdbool.h>
-#include "../lib/packagescanner.h"
+#include "packagescanner.h"
 #include <locale.h>
 #include <libintl.h>
 

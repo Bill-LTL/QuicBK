@@ -4,7 +4,7 @@
 #include <stdbool.h>
 #include <unistd.h>
 #include "../lib/packagescanner.h"
-#include "../../common/utils.h"
+
 
 int dsystem(char* os_id) {
     FILE *fp = fopen(OS_RELEASE_PATH, "r");
@@ -26,6 +26,7 @@ int dsystem(char* os_id) {
             line[strcspn(line, "\n")] = '\0';
             strcpy(os_id, line + 3);
             ucs_log(LOG_FILE, LOG_INFO, "PACKAGE_SCANNER", _("OS ID: %s"), os_id);
+            
             return 0;
         }
     }

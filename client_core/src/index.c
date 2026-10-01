@@ -1,6 +1,5 @@
-#include "../../common/utils.h"
-#include "../lib/index.h"
-#include "../../common/cJSON.h"
+#include "index.h"
+#include "cJSON.h"
 #include <stdio.h>
 #include <string.h>
 #include <stdbool.h>
@@ -9,7 +8,7 @@
 
 
 
-int loadindex(char* filename, const char *db_path) {
+int loadindex(const char* filename, const char *db_path) {
     //---------------------------------------------------------------------------------
     FILE *file = fopen(filename, "r");
     if (file == NULL) {

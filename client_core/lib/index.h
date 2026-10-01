@@ -23,7 +23,7 @@ typedef struct {
 } software;
 
 void sqlite3_init(const char *db_path);
-int loadindex(char* filename, const char *db_path);
+int loadindex(const char* filename, const char *db_path);
 //void AddTask(software sw, Task* tasklist,  int PATHj);
 void loadindex2db(software sw, const char *db_path);
 
@@ -36,5 +36,12 @@ void loadindex2db(software sw, const char *db_path);
 #include <locale.h>
 
 #define _(STRING) gettext(STRING)
+
+#endif
+
+#ifndef UCSB_LOG_H
+#define UCSB_LOG_H
+
+#include "../../common/utils.h"
 
 #endif
