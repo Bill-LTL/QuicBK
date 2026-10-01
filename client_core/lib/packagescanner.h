@@ -10,7 +10,9 @@ typedef enum
 
 } PackageManager;
 
-int dsystem(char* os_id);
+#include <stddef.h>
+
+int dsystem(char* os_id, size_t os_id_size);
 
 int scan_packages(char* os_id);
 

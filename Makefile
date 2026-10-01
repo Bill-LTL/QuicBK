@@ -1,6 +1,6 @@
 CC = gcc
 
-CFLAGS = -Wall -I./common -I./client_core/lib
+CFLAGS = -Wall -I./common -I./client_core/lib -I./ucs_cli/lib -I./ucs_gui/lib
 PICFLAGS = -fPIC
 DEBUGFLAGS = -g
 
@@ -30,6 +30,7 @@ SERVER_SRC = \
 CLIENTCORE_SRC = \
 	client_core/src/index.c \
 	client_core/src/packagescanner.c \
+	client_core/src/main.c \
 	common/utils.c \
 	common/cJSON.c
 

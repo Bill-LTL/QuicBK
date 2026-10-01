@@ -1,21 +1,5 @@
 [
     {
-        "name": "Firefox",
-        "id": "firefox",
-        "paths": [
-            {
-                "path": ".mozilla/firefox",
-                "type": "config",
-                "required": true
-            },
-            {
-                "path": ".cache/mozilla",
-                "type": "cache",
-                "required": false
-            }
-        ]
-    },
-    {
         "name": "Google Chrome",
         "id": "google_chrome",
         "paths": [
@@ -44,6 +28,17 @@
                 "path": ".vscode/extensions",
                 "type": "extensions",
                 "required": false
+            }
+        ]
+    },
+    {
+        "name": "Mozilla Firefox",
+        "id": "mozilla_firefox",
+        "paths": [
+            {
+                "path": ".mozilla/firefox",
+                "type": "config",
+                "required": true
             }
         ]
     }

@@ -8,6 +8,7 @@
 #include "packagescanner.h"
 #include <locale.h>
 #include <libintl.h>
+#include "ucsb.h"
 
 
 
@@ -20,8 +21,8 @@ int main(int argv, char **argc) {
     textdomain("ucsb");
 
     char os_id[16] = {0};
-    dsystem(os_id);
-    scan_packages(os_id);
+    ucsb_scansys(os_id, sizeof(os_id));
+    ucsb_scanpackages(os_id);
     loadindex("index.json", "tasks.db");
 
     
