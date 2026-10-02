@@ -151,7 +151,7 @@ void loadindex2db(software sw, const char *db_path)
     }
 
     const char *sql =
-        "INSERT INTO tasks "
+        "INSERT INTO index_data "
         "(id, name, path, type, required) "
         "VALUES (?, ?, ?, ?, ?)";
 

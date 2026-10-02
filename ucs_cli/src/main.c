@@ -1,21 +1,21 @@
-#include "utils.h"
-#include "index.h"
 #include <stdio.h>
 #include <dirent.h>
 #include <string.h>
 #include <stdlib.h>
 #include <stdbool.h>
-#include "packagescanner.h"
 #include <locale.h>
 #include <libintl.h>
+#include "i18n.h"
 #include "ucsb.h"
 
 
 int Command_line_output = 0; // Global variable to control command line output
 
 int main(int argc, char **argv) {
+    void cli_log(LogMessage *message);
+    ucs_log_set_callback(cli_log); // Set the callback for logging
     Command_line_output = 1; // Enable command line output for logging
-    sqlite3_init("tasks.db"); 
+    
     setlocale(LC_ALL, "");
 
     bindtextdomain("ucsb", "./locale");
@@ -24,7 +24,7 @@ int main(int argc, char **argv) {
     char os_id[16] = {0};
     ucsb_scansys(os_id, sizeof(os_id));
     ucsb_scanpackages(os_id);
-    loadindex("index.json", "tasks.db");
+    ucsb_loadindex("index.json", "tasks.db");
 
     
 
@@ -48,3 +48,27 @@ int main(int argc, char **argv) {
     
 
 }
+
+
+void cli_log(LogMessage *message) {
+        printf("\033[33m[%s]\033[0m", message->timestamp);
+        switch (message->level) {
+            case LOG_INFO:
+                printf("\033[34m[INFO ]");
+                break;
+            case LOG_WARN:
+                printf("\033[33m[WARN ]");
+                break;
+            case LOG_ERROR:
+                printf("\033[31m[ERROR]");
+                break;
+            default:
+                printf("\033[33m[UNKNOWN ]");
+                break;
+        }
+        printf("[%s]  " ,message->module);
+        printf("%s", message->message); //輸出到終端機
+        printf("\033[0m\n");
+        
+}
+

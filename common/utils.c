@@ -7,13 +7,19 @@
 #include <openssl/evp.h>
 
 
+
+
 //映射日誌級別到字符串
 static const char* level_strings[] = {
-    "INFO",
-    "WARN",
+    "INFO ",
+    "WARN ",
     "ERROR"
 };
+static LogCallback callback = NULL;
 
+void ucs_log_set_callback(LogCallback new_callback) {
+    callback = new_callback;
+}
 
 void ucs_log(const char *log_file_path, LogLevel level, const char *module, const char *format, ...) {
     
@@ -30,24 +36,27 @@ void ucs_log(const char *log_file_path, LogLevel level, const char *module, cons
     strftime(time_str, sizeof(time_str), "%Y-%m-%d %H:%M:%S", t);
 
     //前綴信息      時間  等級  模組
-    fprintf(file, "[%s] [%s] [%s] ", time_str, level_strings[level], module);
+    fprintf(file, "[%s][%s][%s]  ", time_str, level_strings[level], module);
 
     //處理動態參數
     va_list args;
     va_start(args, format);
-    
+    va_list callback_args;
+    va_copy(callback_args, args);
     vfprintf(file, format, args); //寫入文件
     va_end(args);
     
-    if (Command_line_output) {
-        printf("[%s] [%s] [%s] ", time_str, level_strings[level], module);
-        va_start(args, format);
-        vprintf(format, args); //輸出到終端機
-        printf("\n");
-        va_end(args);
+    if (callback != NULL && Command_line_output == 1) {
+        LogMessage message;
+        snprintf(message.timestamp, sizeof(message.timestamp), "%s", time_str);
+        message.level = level;
+        snprintf(message.module, sizeof(message.module), "%s", module);
+        vsnprintf(message.message, sizeof(message.message), format, callback_args);
+        va_end(callback_args);
+        callback(&message);
     }
     
-    va_end(args);
+    
     
     //刷新緩衝區
     fprintf(file, "\n");    
