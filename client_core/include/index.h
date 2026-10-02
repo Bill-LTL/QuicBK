@@ -9,6 +9,8 @@ typedef struct {
 } Task;
 */
 
+#include <stdbool.h>
+
 typedef struct {
     char path[512];
     char type[32];

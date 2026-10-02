@@ -1,6 +1,6 @@
 CC = gcc
 
-CFLAGS = -Wall -I./common -I./client_core/lib -I./ucs_cli/lib -I./ucs_gui/lib
+CFLAGS = -Wall -I./common -I./client_core/include -I./ucs_cli/include -I./ucs_gui/include
 PICFLAGS = -fPIC
 DEBUGFLAGS = -g
 

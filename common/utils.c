@@ -14,6 +14,7 @@ static const char* level_strings[] = {
     "ERROR"
 };
 
+
 void ucs_log(const char *log_file_path, LogLevel level, const char *module, const char *format, ...) {
     
     FILE *file = fopen(log_file_path, "a");
@@ -36,11 +37,15 @@ void ucs_log(const char *log_file_path, LogLevel level, const char *module, cons
     va_start(args, format);
     
     vfprintf(file, format, args); //寫入文件
-    va_start(args, format);
+    va_end(args);
     
-    printf("[%s] [%s] [%s] ", time_str, level_strings[level], module);
-    vprintf(format, args); //輸出到終端機
-    printf("\n");
+    if (Command_line_output) {
+        printf("[%s] [%s] [%s] ", time_str, level_strings[level], module);
+        va_start(args, format);
+        vprintf(format, args); //輸出到終端機
+        printf("\n");
+        va_end(args);
+    }
     
     va_end(args);
     

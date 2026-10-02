@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <stdbool.h>
 #include <unistd.h>
-#include "../lib/packagescanner.h"
+#include "packagescanner.h"
 
 
 int dsystem(char *os_id, size_t os_id_size)

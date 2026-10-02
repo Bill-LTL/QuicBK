@@ -205,7 +205,7 @@ void sqlite3_init(const char *db_path)
     }
 
     const char *sql =
-        "CREATE TABLE IF NOT EXISTS tasks ("
+        "CREATE TABLE IF NOT EXISTS index_data ("
         "id TEXT NOT NULL,"
         "name TEXT NOT NULL,"
         "path TEXT NOT NULL,"

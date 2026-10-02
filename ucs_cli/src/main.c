@@ -11,10 +11,11 @@
 #include "ucsb.h"
 
 
+int Command_line_output = 0; // Global variable to control command line output
 
-
-int main(int argv, char **argc) {
-    sqlite3_init("tasks.db");
+int main(int argc, char **argv) {
+    Command_line_output = 1; // Enable command line output for logging
+    sqlite3_init("tasks.db"); 
     setlocale(LC_ALL, "");
 
     bindtextdomain("ucsb", "./locale");
