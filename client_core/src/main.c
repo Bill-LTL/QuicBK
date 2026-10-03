@@ -1,12 +1,12 @@
+#include <stdbool.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "ucsb.h"
+#include "utils.h"
 #include "index.h"
 #include "packagescanner.h"
-#include <stdbool.h>
-#include <stdlib.h>
-#include <sqlite3.h>
-#include <string.h>
-#include <stdio.h>
-#include "i18n.h"
-#include "utils.h"
 
 typedef void (*LogCallback)(struct LogMessage *message);
 

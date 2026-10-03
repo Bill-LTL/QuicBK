@@ -1,13 +1,5 @@
-#ifndef UCSB_INDEX_H
-#define UCSB_INDEX_H
-
-/*
-typedef struct {
-    char id[64];
-    char path[512];
-    char type[32];
-} Task;
-*/
+#ifndef UCSB_INDEX_PRIVATE_H
+#define UCSB_INDEX_PRIVATE_H
 
 #include <stdbool.h>
 
@@ -25,25 +17,12 @@ typedef struct {
 } software;
 
 void sqlite3_init(const char *db_path);
-int loadindex(const char* filename, const char *db_path);
-//void AddTask(software sw, Task* tasklist,  int PATHj);
+int loadindex(const char *filename, const char *db_path);
 void loadindex2db(software sw, const char *db_path);
 
 #endif
 
-#ifndef GETTEXT_H
-#define GETTEXT_H
 
-#include <libintl.h>
-#include <locale.h>
 
-#define _(STRING) gettext(STRING)
 
-#endif
 
-#ifndef UCSB_LOG_H
-#define UCSB_LOG_H
-
-#include "../../common/utils.h"
-
-#endif

@@ -48,3 +48,9 @@ msgstr "無法開啟資料庫：%s"
 
 msgid "Failed to fetch data: %s"
 msgstr "無法取得資料：%s"
+
+msgid "failed to open file for hash calculation"
+msgstr "無法開啟檔案進行哈希計算"
+
+msgid "failed to open log file"
+msgstr "無法打開日誌文件"

@@ -1,10 +1,11 @@
-#include "utils.h"
-#include "cJSON.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdarg.h>
 #include <time.h>
 #include <openssl/evp.h>
+
+#include "utils.h"
+#include "cJSON.h"
 
 
 
@@ -25,7 +26,7 @@ void ucs_log(const char *log_file_path, LogLevel level, const char *module, cons
     
     FILE *file = fopen(log_file_path, "a");
     if (file == NULL) {
-        perror("無法打開日誌文件");
+        perror(_("failed to open log file"));
         return;
     }
 
@@ -67,7 +68,7 @@ void ucs_log(const char *log_file_path, LogLevel level, const char *module, cons
 int calculate_file_sha256(const char *file_path, char *output_buffer) {
     FILE *file = fopen(file_path, "rb"); //以二進位唯讀模式打開
     if (file == NULL) {
-        perror("無法打開檔案進行哈希計算");
+        perror(_("failed to open file for hash calculation"));
         return -1;
     }
 
