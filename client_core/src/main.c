@@ -33,7 +33,25 @@ int ucsb_collect(){
 }
 
 int ucsb_loadindex(const char *filename, const char *db_path) {
-    sqlite3_init(db_path); // Initialize the SQLite database
-    return loadindex(filename, db_path);
+    char sha256_output0[65] = {0}; // the SHA-256 hash of the index file
+    char sha256_output1[65] = {0}; // the SHA-256 hash from the database
+    
+    if(calculate_file_sha256(filename, sha256_output0, sizeof(sha256_output0)) != 0) {// Calculate the SHA-256 hash of the index file
+        ucs_log(LOG_FILE, LOG_ERROR, "LOAD_INDEX", _("Failed to calculate SHA-256 hash for index file: %s"), filename);
+        return -1;
+    }
+    if(get_index_sha256(db_path, sha256_output1) != 0) {// Get the existing index.json SHA-256 hash from the database
+        ucs_log(LOG_FILE, LOG_ERROR, "LOAD_INDEX", _("SQL database err: %s"), db_path);
+        return -1;
+    }
+    if(strcmp(sha256_output0, sha256_output1) == 0) {
+        return 0;
+    }
+    sqlite3_init(db_path);
+    sqlite3_clear_tables(db_path); // Clear the existing index data in the database    
+    return loadindex(filename, db_path, sha256_output0);
 }
+
+int calculate_file_sha256(const char *file_path, char *output_buffer, size_t output_buffer_size);
+
 void ucs_log_set_callback(LogCallback new_callback);

@@ -54,3 +54,18 @@ msgstr "無法開啟檔案進行哈希計算"
 
 msgid "failed to open log file"
 msgstr "無法打開日誌文件"
+
+msgid "Output buffer is too small for SHA-256 hash\n"
+msgstr "輸出緩衝區對於 SHA-256 哈希值太小\n"
+
+msgid "Failed to calculate SHA-256 hash for file: %s"
+msgstr "無法計算檔案的 SHA-256 哈希值：%s"
+
+msgid "Invalid input parameters for SHA-256 hash calculation\n"
+msgstr "SHA-256 哈希計算的輸入參數無效\n"
+
+msgid "Failed to calculate SHA-256 hash for index file: %s"
+msgstr "無法計算索引檔案的 SHA-256 哈希值：%s"
+
+msgid "Failed to update index SHA-256 hash in database: %s"
+msgstr "無法更新資料庫中的索引 SHA-256 哈希值：%s"

@@ -11,7 +11,7 @@
 
 
 
-int loadindex(const char* filename, const char *db_path) {
+int loadindex(const char* filename, const char *db_path, char *json_hash) {
     //---------------------------------------------------------------------------------
     FILE *file = fopen(filename, "r");
     if (file == NULL) {
@@ -98,7 +98,7 @@ int loadindex(const char* filename, const char *db_path) {
                     ucs_log(LOG_FILE, LOG_INFO, "LOAD_INDEX", _("Path: %s, Type: %s, Required: %d"), sw.paths[j].path, sw.paths[j].type, sw.paths[j].required);
                     
                 }
-                loadindex2db(sw, db_path);
+                loadindex2db(sw, db_path, json_hash);
             }
         }        
     }
@@ -107,41 +107,13 @@ int loadindex(const char* filename, const char *db_path) {
     return 0;
 }
 
-/*
-void AddTask(software sw, Task* tasklist,  int PATHj){ //TASK是任務列表第幾個,PATHj是軟件陣列下級的PATHS陣列索引
-    
-    tasklist->id[0] = '\0';
-    tasklist->path[0] = '\0';
-    tasklist->type[0] = '\0';
-
-    strcpy(tasklist->id, sw.id);
-    strcpy(tasklist->path, sw.paths[PATHj].path);
-    strcpy(tasklist->type, sw.paths[PATHj].type);
-
-    if (sw.paths[PATHj].required == true) {
-        ucs_log(LOG_FILE, LOG_INFO, "ADD_TASK",
-                _("Added task: App ID: %s, App Name: %s, Path: %s, Type: %s"),
-                sw.id, sw.name,
-                sw.paths[PATHj].path,
-                sw.paths[PATHj].type);
-    }
-    else {
-        ucs_log(LOG_FILE, LOG_INFO, "ADD_TASK",
-                _("Added optional task: App ID: %s, App Name: %s, Path: %s, Type: %s"),
-                sw.id, sw.name,
-                sw.paths[PATHj].path,
-                sw.paths[PATHj].type);
-    }
-}
-*/
 
 
-
-
-void loadindex2db(software sw, const char *db_path)
-{
-    sqlite3 *db;
-    sqlite3_stmt *stmt;
+void loadindex2db(software sw, const char *db_path, char *json_hash)
+{   
+    update_index_sha256(db_path, json_hash); // Update the index SHA-256 hash in the database
+    sqlite3 *db = NULL;
+    sqlite3_stmt *stmt = NULL;
     int rc;
 
     rc = sqlite3_open(db_path, &db);
@@ -214,6 +186,11 @@ void sqlite3_init(const char *db_path)
         "path TEXT NOT NULL,"
         "type TEXT NOT NULL,"
         "required INTEGER NOT NULL"
+        ");"
+
+        "CREATE TABLE IF NOT EXISTS metadata ("
+        "key TEXT PRIMARY KEY,"
+        "value TEXT NOT NULL"
         ");";
 
     rc = sqlite3_exec(db, sql, NULL, NULL, NULL);
@@ -228,4 +205,193 @@ void sqlite3_init(const char *db_path)
     }
 
     sqlite3_close(db);
+}
+
+int get_index_sha256(const char *db_path, char *output_buffer)
+{
+    sqlite3 *db = NULL;
+    sqlite3_stmt *stmt = NULL;
+    int rc;
+
+    rc = sqlite3_open(db_path, &db);
+
+    if (rc != SQLITE_OK) {
+        ucs_log(LOG_FILE, LOG_ERROR, "GET_INDEX_SHA",
+                _("Can't open database: %s"),
+                db ? sqlite3_errmsg(db) : _("unknown error"));
+
+        if (db != NULL)
+            sqlite3_close(db);
+
+        return -1;
+    }
+
+    const char *sql =
+        "SELECT value FROM metadata "
+        "WHERE key = 'index_sha256';";
+
+    rc = sqlite3_prepare_v2(db, sql, -1, &stmt, NULL);
+
+    if (rc != SQLITE_OK) {
+        ucs_log(LOG_FILE, LOG_WARN, "GET_INDEX_SHA",
+                _("METADATA is empty: %s"),
+                sqlite3_errmsg(db));
+
+        sqlite3_close(db);
+        return 0;
+    }
+
+    rc = sqlite3_step(stmt);
+
+    if (rc == SQLITE_ROW) {
+        const unsigned char *value =
+            sqlite3_column_text(stmt, 0);
+
+        strcpy(output_buffer, (const char *)value);
+
+        sqlite3_finalize(stmt);
+        sqlite3_close(db);
+
+        return 0;
+    }
+
+    sqlite3_finalize(stmt);
+    sqlite3_close(db);
+
+    return 1;   //  index_sha256
+}
+
+int update_index_sha256(const char *db_path, const char *json_hash)
+{
+    sqlite3 *db = NULL;
+    sqlite3_stmt *stmt = NULL;
+    int rc;
+
+    rc = sqlite3_open(db_path, &db);
+
+    if (rc != SQLITE_OK) {
+        ucs_log(LOG_FILE, LOG_ERROR, "UPDATE_INDEX_SHA",
+                _("Can't open database: %s"),
+                db ? sqlite3_errmsg(db) : _("unknown error"));
+
+        if (db != NULL)
+            sqlite3_close(db);
+
+        return -1;
+    }
+
+    const char *sql =
+        "INSERT INTO metadata (key, value) "
+        "VALUES ('index_sha256', ?) "
+        "ON CONFLICT(key) DO UPDATE SET value = excluded.value;";
+
+    rc = sqlite3_prepare_v2(db, sql, -1, &stmt, NULL);
+
+    if (rc != SQLITE_OK) {
+        ucs_log(LOG_FILE, LOG_ERROR, "UPDATE_INDEX_SHA",
+                _("Failed to prepare SQL: %s"),
+                sqlite3_errmsg(db));
+
+        sqlite3_close(db);
+        return -1;
+    }
+
+    sqlite3_bind_text(
+        stmt,
+        1,
+        json_hash,
+        -1,
+        SQLITE_TRANSIENT
+    );
+
+    rc = sqlite3_step(stmt);
+
+    if (rc != SQLITE_DONE) {
+        ucs_log(LOG_FILE, LOG_ERROR, "UPDATE_INDEX_SHA",
+                _("Failed to update index SHA: %s"),
+                sqlite3_errmsg(db));
+
+        sqlite3_finalize(stmt);
+        sqlite3_close(db);
+
+        return -1;
+    }
+
+    sqlite3_finalize(stmt);
+    sqlite3_close(db);
+
+    return 0;
+}
+
+int sqlite3_clear_tables(const char *db_path)
+{
+    sqlite3 *db = NULL;
+    sqlite3_stmt *stmt = NULL;
+    int rc;
+
+    rc = sqlite3_open(db_path, &db);
+
+    if (rc != SQLITE_OK) {
+        ucs_log(LOG_FILE, LOG_ERROR, "SQLITE_CLEAR",
+                _("Can't open database: %s"),
+                sqlite3_errmsg(db));
+
+        if (db != NULL)
+            sqlite3_close(db);
+
+        return -1;
+    }
+
+    const char *sql =
+        "SELECT name FROM sqlite_master "
+        "WHERE type = 'table' "
+        "AND name NOT LIKE 'sqlite_%';";
+
+    rc = sqlite3_prepare_v2(db, sql, -1, &stmt, NULL);
+
+    if (rc != SQLITE_OK) {
+        ucs_log(LOG_FILE, LOG_ERROR, "SQLITE_CLEAR",
+                _("Failed to prepare SQL: %s"),
+                sqlite3_errmsg(db));
+
+        sqlite3_close(db);
+        return -1;
+    }
+
+    while ((rc = sqlite3_step(stmt)) == SQLITE_ROW) {
+        const unsigned char *table_name = sqlite3_column_text(stmt, 0);
+
+        char sql_delete[512];
+
+        snprintf(sql_delete, sizeof(sql_delete),
+                 "DELETE FROM \"%s\";",
+                 table_name);
+
+        rc = sqlite3_exec(db, sql_delete, NULL, NULL, NULL);
+
+        if (rc != SQLITE_OK) {
+            ucs_log(LOG_FILE, LOG_ERROR, "SQLITE_CLEAR",
+                    _("Failed to clear table: %s"),
+                    sqlite3_errmsg(db));
+
+            sqlite3_finalize(stmt);
+            sqlite3_close(db);
+            return -1;
+        }
+    }
+
+    if (rc != SQLITE_DONE) {
+        ucs_log(LOG_FILE, LOG_ERROR, "SQLITE_CLEAR",
+                _("Failed to read table list: %s"),
+                sqlite3_errmsg(db));
+
+        sqlite3_finalize(stmt);
+        sqlite3_close(db);
+        return -1;
+    }
+
+    sqlite3_finalize(stmt);
+    sqlite3_close(db);
+
+    return 0;
 }

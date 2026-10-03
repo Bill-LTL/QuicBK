@@ -8,7 +8,7 @@
 
 extern int Command_line_output;//need to define this variable in one of your source files
 
-
+int calculate_file_sha256(const char *file_path, char *output_buffer, size_t output_buffer_size);
 
 void ucs_log(const char *log_file_path, LogLevel level, const char *module, const char *format, ...) 
     __attribute__ ((format (printf, 4, 5)));

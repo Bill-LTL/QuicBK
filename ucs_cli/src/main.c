@@ -25,7 +25,10 @@ int main(int argc, char **argv) {
     char os_id[16] = {0};
     ucsb_scansys(os_id, sizeof(os_id));
     ucsb_scanpackages(os_id);
-    ucsb_loadindex("index.json", "tasks.db");
+    ucsb_loadindex("index.json", "index.db");
+
+    char sha256_output[65] = {0};
+    calculate_file_sha256(NULL, sha256_output, sizeof(sha256_output));
 
     
 

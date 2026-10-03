@@ -65,7 +65,18 @@ void ucs_log(const char *log_file_path, LogLevel level, const char *module, cons
     fclose(file);
 }
 
-int calculate_file_sha256(const char *file_path, char *output_buffer) {
+int calculate_file_sha256(const char *file_path, char *output_buffer, size_t output_buffer_size) {
+
+    if(output_buffer_size < 65) {
+        fprintf(stderr, _("Output buffer is too small for SHA-256 hash\n"));
+        return -1;
+    }
+    if (file_path == NULL || output_buffer == NULL) {
+        fprintf(stderr, _("Invalid input parameters for SHA-256 hash calculation\n"));
+        return -1;
+    }
+
+
     FILE *file = fopen(file_path, "rb"); //以二進位唯讀模式打開
     if (file == NULL) {
         perror(_("failed to open file for hash calculation"));
@@ -96,6 +107,11 @@ int calculate_file_sha256(const char *file_path, char *output_buffer) {
             return -1;
         }
     }
+    if (ferror(file)) {
+        EVP_MD_CTX_free(md_ctx);
+        fclose(file);
+        return -1;
+    }
 
     //計算最終的二進位哈希結果
     unsigned char hash[EVP_MAX_MD_SIZE];
@@ -106,6 +122,7 @@ int calculate_file_sha256(const char *file_path, char *output_buffer) {
         return -1;
     }
 
+
     // 清理內存與關閉檔案
     EVP_MD_CTX_free(md_ctx);
     fclose(file);
@@ -115,6 +132,8 @@ int calculate_file_sha256(const char *file_path, char *output_buffer) {
         sprintf(&output_buffer[i * 2], "%02x", hash[i]);
     }
     output_buffer[hash_len * 2] = '\0'; // 補上字串結束符
+
+
 
     return 0;
 }

@@ -21,6 +21,7 @@ int ucsb_scanpackages(char *os_id);
 int ucsb_restore(void);
 int ucsb_collect(void);
 int ucsb_loadindex(const char *filename, const char *db_path);
+int calculate_file_sha256(const char *file_path, char *output_buffer, size_t output_buffer_size);
 
 typedef enum {
     LOG_INFO,
