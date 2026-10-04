@@ -89,16 +89,12 @@ MO_FILES = \
 # =========================
 
 .PHONY: all \
-	server \
 	client \
 	client-core \
 	client-cli \
 	client-gui \
-	debug_server \
 	debug_client \
-	run_server \
 	run_client \
-	run_debug_server \
 	run_debug_client \
 	locale \
 	clean
@@ -108,7 +104,7 @@ MO_FILES = \
 # Default
 # =========================
 
-all: server client
+all: client
 
 
 # =========================
@@ -126,7 +122,7 @@ $(SERVER): $(SERVER_OBJ) $(MO_FILES)
 # Client
 # =========================
 
-client: client-core client-cli client-gui
+client: client-core client-cli
 
 
 # =========================

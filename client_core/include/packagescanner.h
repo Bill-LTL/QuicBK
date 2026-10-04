@@ -7,6 +7,7 @@
  */
 
 #include <stddef.h>
+#include "ucsb.h"
 
 #define OS_RELEASE_PATH "/etc/os-release"
 
@@ -17,7 +18,7 @@ typedef enum {
     PKG_UNKNOWN
 } PackageManager;
 
-int dsystem(char *os_id, size_t os_id_size);
-int scan_packages(char *os_id);
+OS_ID dsystem(char *os_id, size_t os_id_size);
+int scan_packages(OS_ID os_id);
 
 #endif
