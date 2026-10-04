@@ -26,17 +26,6 @@ int main(int argc, char **argv) {
     ucsb_scansys(os_id, sizeof(os_id));
     ucsb_scanpackages(os_id);
     ucsb_loadindex("index.json", "index.db");
-
-    char sha256_output[65] = {0};
-    calculate_file_sha256(NULL, sha256_output, sizeof(sha256_output));
-
-    
-
-
-
-    printf("locale: %s\n", setlocale(LC_MESSAGES, NULL));
-    printf("translation: %s\n", _("Task list:"));
-
     return 0;
     
     

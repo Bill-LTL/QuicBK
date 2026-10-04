@@ -29,6 +29,16 @@ typedef enum {
     LOG_ERROR
 } LogLevel;
 
+typedef enum {
+    ARCH,
+    DEBIAN,
+    UBUNTU,
+    CENTOS,
+    FEDORA,
+    RHEL,
+    SUSE
+} OS_ID;
+
 typedef struct LogMessage {
     char timestamp[64];
     LogLevel level;

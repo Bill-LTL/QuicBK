@@ -3,10 +3,11 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "ucsb.h"
 #include "utils.h"
 #include "index.h"
+#include "storage_sqlite.h"
 #include "packagescanner.h"
+#include "ucsb.h"
 
 typedef void (*LogCallback)(struct LogMessage *message);
 
@@ -14,8 +15,7 @@ int ucsb_backup(){
     return 0;
 }
 
-int ucsb_scansys(char *os_id, size_t os_id_size)
-{
+int ucsb_scansys(char *os_id, size_t os_id_size){
     
     if (dsystem(os_id, os_id_size) != 0)
         return -1;

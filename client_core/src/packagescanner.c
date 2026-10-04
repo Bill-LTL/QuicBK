@@ -9,7 +9,7 @@
 #include "packagescanner.h"
 
 
-int dsystem(char *os_id, size_t os_id_size)
+OS_ID dsystem(char *os_id, size_t os_id_size)
 {
     FILE *fp = fopen(OS_RELEASE_PATH, "r");
 
@@ -44,10 +44,32 @@ int dsystem(char *os_id, size_t os_id_size)
                     "PACKAGE_SCANNER",
                     _("OS ID: %s"),
                     os_id);
+            if (strcmp(os_id, "arch") == 0) {
+                return ARCH;
+            } else if (strcmp(os_id, "debian") == 0) {
+                return DEBIAN;
+            } else if (strcmp(os_id, "ubuntu") == 0) {
+                return UBUNTU;
+            } else if (strcmp(os_id, "centos") == 0) {
+                return CENTOS;
+            } else if (strcmp(os_id, "fedora") == 0) {
+                return FEDORA;
+            } else if (strcmp(os_id, "rhel") == 0) {
+                return RHEL;
+            } else if (strcmp(os_id, "suse") == 0) {
+                return SUSE;
+            } else {
+                ucs_log(LOG_FILE, LOG_ERROR,
+                        "PACKAGE_SCANNER",
+                        _("Unsupported OS ID: %s"),
+                        os_id);
+                return -1;
+            }
 
             return 0;
         }
     }
+    
 
     fclose(fp);
 
@@ -58,6 +80,27 @@ int dsystem(char *os_id, size_t os_id_size)
     return -1;
 }
 
-int scan_packages(char* os_id) {
+int scan_packages(OS_ID os_id) {
+    switch (os_id)
+    {
+    case ARCH:
+    
+        break;
+    case DEBIAN:
+        break;
+    case UBUNTU:
+        break;
+    case CENTOS:
+        break;
+    case FEDORA:
+        break;
+    case RHEL:
+        break;
+    case SUSE:
+        break;
+
+    default:
+        break;
+    }
    return 0; 
 }

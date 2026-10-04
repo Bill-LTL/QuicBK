@@ -77,27 +77,27 @@ int calculate_file_sha256(const char *file_path, char *output_buffer, size_t out
     }
 
 
-    FILE *file = fopen(file_path, "rb"); //以二進位唯讀模式打開
+    FILE *file = fopen(file_path, "rb"); //open the file in binary mode
     if (file == NULL) {
         perror(_("failed to open file for hash calculation"));
         return -1;
     }
 
-    //初始化OpenSSL EVP上下文
+    // Initialize OpenSSL's SHA-256 context
     EVP_MD_CTX *md_ctx = EVP_MD_CTX_new();
     if (md_ctx == NULL) {
         fclose(file);
         return -1;
     }
 
-    //指定使用SHA-256算法
+    // Initialize the SHA-256 digest
     if (EVP_DigestInit_ex(md_ctx, EVP_sha256(), NULL) != 1) {
         EVP_MD_CTX_free(md_ctx);
         fclose(file);
         return -1;
     }
 
-    //分塊讀取檔案，避免大檔案將內存撐爆（流式處理）
+    // Read the file in chunks and update the hash
     char buffer[4096];
     size_t bytes_read;
     while ((bytes_read = fread(buffer, 1, sizeof(buffer), file)) > 0) {
@@ -113,7 +113,7 @@ int calculate_file_sha256(const char *file_path, char *output_buffer, size_t out
         return -1;
     }
 
-    //計算最終的二進位哈希結果
+    // Finalize the hash and get the result
     unsigned char hash[EVP_MAX_MD_SIZE];
     unsigned int hash_len;
     if (EVP_DigestFinal_ex(md_ctx, hash, &hash_len) != 1) {
@@ -123,15 +123,15 @@ int calculate_file_sha256(const char *file_path, char *output_buffer, size_t out
     }
 
 
-    // 清理內存與關閉檔案
+    // Free the OpenSSL context and close the file
     EVP_MD_CTX_free(md_ctx);
     fclose(file);
 
-    //將二進位哈希值轉換為可讀的16進位字串
+    // Convert the hash to a hexadecimal string
     for (unsigned int i = 0; i < hash_len; i++) {
         sprintf(&output_buffer[i * 2], "%02x", hash[i]);
     }
-    output_buffer[hash_len * 2] = '\0'; // 補上字串結束符
+    output_buffer[hash_len * 2] = '\0'; // Null-terminate the string
 
 
 
