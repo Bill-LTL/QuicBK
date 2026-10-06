@@ -8,6 +8,7 @@
 #include "utils.h"
 
 void loadindex2db(software sw, const char *db_path, char *json_hash){
+    sqlite3_init(db_path);
     update_index_sha256(db_path, json_hash);
     sqlite3 *db = NULL;
     sqlite3_stmt *stmt = NULL;
@@ -24,8 +25,8 @@ void loadindex2db(software sw, const char *db_path, char *json_hash){
 
     const char *sql =
         "INSERT INTO index_data "
-        "(id, name, path, type, required) "
-        "VALUES (?, ?, ?, ?, ?)";
+        "(id, name, range, path, type, required) "
+        "VALUES (?, ?, ?, ?, ?, ?)";
 
     rc = sqlite3_prepare_v2(db, sql, -1, &stmt, NULL);
 
@@ -37,22 +38,26 @@ void loadindex2db(software sw, const char *db_path, char *json_hash){
         return;
     }
 
-    for (int i = 0; i < sw.pathCount; i++) {
-        sqlite3_bind_text(stmt, 1, sw.id, -1, SQLITE_TRANSIENT);
-        sqlite3_bind_text(stmt, 2, sw.name, -1, SQLITE_TRANSIENT);
-        sqlite3_bind_text(stmt, 3, sw.paths[i].path, -1, SQLITE_TRANSIENT);
-        sqlite3_bind_text(stmt, 4, sw.paths[i].type, -1, SQLITE_TRANSIENT);
-        sqlite3_bind_int(stmt, 5, sw.paths[i].required);
+    for (int i = 0; i < sw.rangeCount; i++) {
+        for (int j = 0; j < sw.ranges[i].pathCount; j++) {
+            sqlite3_bind_text(stmt, 1, sw.id, -1, SQLITE_TRANSIENT);
+            sqlite3_bind_text(stmt, 2, sw.name, -1, SQLITE_TRANSIENT);
+            sqlite3_bind_text(stmt, 3, sw.ranges[i].range, -1, SQLITE_TRANSIENT);
+            sqlite3_bind_text(stmt, 4, sw.ranges[i].paths[j].path, -1, SQLITE_TRANSIENT);
+            sqlite3_bind_text(stmt, 5, sw.ranges[i].paths[j].type, -1, SQLITE_TRANSIENT);
+            sqlite3_bind_int(stmt, 6, sw.ranges[i].paths[j].required);
 
-        rc = sqlite3_step(stmt);
+            rc = sqlite3_step(stmt);
 
-        if (rc != SQLITE_DONE) {
-            ucs_log(LOG_FILE, LOG_ERROR, "LOAD_INDEX_DB",
-                    _("Failed to insert data: %s"),
-                    sqlite3_errmsg(db));
+            if (rc != SQLITE_DONE) {
+                ucs_log(LOG_FILE, LOG_ERROR, "LOAD_INDEX_DB",
+                        _("Failed to insert data: %s"),
+                        sqlite3_errmsg(db));
+            }
+
+            sqlite3_clear_bindings(stmt);
+            sqlite3_reset(stmt);
         }
-
-        sqlite3_reset(stmt);
     }
 
     sqlite3_finalize(stmt);
@@ -78,6 +83,7 @@ void sqlite3_init(const char *db_path){
         "CREATE TABLE IF NOT EXISTS index_data ("
         "id TEXT NOT NULL,"
         "name TEXT NOT NULL,"
+        "range TEXT NOT NULL,"
         "path TEXT NOT NULL,"
         "type TEXT NOT NULL,"
         "required INTEGER NOT NULL"

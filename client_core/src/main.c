@@ -22,7 +22,7 @@ int ucsb_scansys(char *os_id, size_t os_id_size){
 
     return 0;
 }
-int ucsb_scanpackages(char* os_id) {
+int ucsb_scanpackages(OS_ID os_id) {
     return scan_packages(os_id);
 }
 int ucsb_restore(){
@@ -41,7 +41,7 @@ int ucsb_loadindex(const char *filename, const char *db_path) {
         return -1;
     }
     if(get_index_sha256(db_path, sha256_output1) != 0) {// Get the existing index.json SHA-256 hash from the database
-        ucs_log(LOG_FILE, LOG_ERROR, "LOAD_INDEX", _("SQL database err: %s"), db_path);
+        ucs_log(LOG_FILE, LOG_ERROR, "LOAD_INDEX", _("SQL database err:failed to get index SHA-256 hash from %s"), db_path);
         return -1;
     }
     if(strcmp(sha256_output0, sha256_output1) == 0) {

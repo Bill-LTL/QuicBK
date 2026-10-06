@@ -69,38 +69,55 @@ int loadindex(const char* filename, const char *db_path, char *json_hash) {
             strcpy(sw.name, cJSON_GetObjectItem(rootitem, "name")->valuestring);
             ucs_log(LOG_FILE, LOG_INFO, "LOAD_INDEX", _("ID: %s, Name: %s"), sw.id, sw.name);
 
-            if (!cJSON_IsArray(cJSON_GetObjectItem(rootitem, "paths"))){
-                ucs_log(LOG_FILE, LOG_ERROR, "LOAD_INDEX", _("%s 'paths'ERROR "), filename);
-                continue;
+            cJSON *versions = cJSON_GetObjectItem(rootitem, "versions");
+            if (versions == NULL) {
+                versions = cJSON_GetObjectItem(rootitem, "ranges");
             }
-
-
-            //---------------------PATHS---------------------
-            cJSON *paths = cJSON_GetObjectItem(rootitem, "paths");  //解析PATHS數據
-            if(paths == NULL) {
-                ucs_log(LOG_FILE, LOG_ERROR, "LOAD_INDEX", _("%s Missing 'paths' "), sw.id);
+            if (versions == NULL || !cJSON_IsArray(versions)) {
+                ucs_log(LOG_FILE, LOG_ERROR, "LOAD_INDEX", _("%s Missing 'versions'/'ranges' "), sw.id);
                 continue;
             }
             else{
-                sw.pathCount = cJSON_GetArraySize(paths);
-                for(int j = 0; j < sw.pathCount; j++) {  //遍歷PATHS陣列(軟件陣列下級)
-                    cJSON *pathsitem = cJSON_GetArrayItem(paths, j);
+                sw.rangeCount = cJSON_GetArraySize(versions);
+                for(int f = 0; f < cJSON_GetArraySize(versions); f++) {    //遍歷 versions 陣列(軟件陣列下級)
+                    cJSON *versionItem = cJSON_GetArrayItem(versions, f);
 
-                    if (!cJSON_IsString(cJSON_GetObjectItem(pathsitem, "type")) || !cJSON_IsString(cJSON_GetObjectItem(pathsitem, "path")) || !cJSON_IsBool(cJSON_GetObjectItem(pathsitem, "required"))) {
-                        ucs_log(LOG_FILE, LOG_ERROR, "LOAD_INDEX", _("%s 'paths'ERROR "), filename);
+                    if (!cJSON_IsString(cJSON_GetObjectItem(versionItem, "range"))) {
+                        ucs_log(LOG_FILE, LOG_ERROR, "LOAD_INDEX", _("%s 'versions'ERROR "), filename);
                         continue;
                     }
 
-                    strcpy(sw.paths[j].path, cJSON_GetObjectItem(pathsitem, "path")->valuestring);
-                    strcpy(sw.paths[j].type, cJSON_GetObjectItem(pathsitem, "type")->valuestring);
-                    sw.paths[j].required = cJSON_GetObjectItem(pathsitem, "required")->valueint;
+                    strcpy(sw.ranges[f].range, cJSON_GetObjectItem(versionItem, "range")->valuestring);
+                    ucs_log(LOG_FILE, LOG_INFO, "LOAD_INDEX", _("Range: %s"), sw.ranges[f].range);
+                
+                    //---------------------PATHS---------------------
+                    cJSON *paths = cJSON_GetObjectItem(versionItem, "paths");  //解析PATHS數據
+                    if(paths == NULL) {
+                        ucs_log(LOG_FILE, LOG_ERROR, "LOAD_INDEX", _("%s Missing 'paths' "), sw.id);
+                        continue;
+                    }
+                    else{
+                        sw.ranges[f].pathCount = cJSON_GetArraySize(paths);
+                        for(int j = 0; j < sw.ranges[f].pathCount; j++) {  //遍歷PATHS陣列(軟件陣列下級)
+                            cJSON *pathItem = cJSON_GetArrayItem(paths, j);
 
-                    ucs_log(LOG_FILE, LOG_INFO, "LOAD_INDEX", _("Path: %s, Type: %s, Required: %d"), sw.paths[j].path, sw.paths[j].type, sw.paths[j].required);
+                            if (!cJSON_IsString(cJSON_GetObjectItem(pathItem, "type")) || !cJSON_IsString(cJSON_GetObjectItem(pathItem, "path")) || !cJSON_IsBool(cJSON_GetObjectItem(pathItem, "required"))) {
+                                ucs_log(LOG_FILE, LOG_ERROR, "LOAD_INDEX", _("%s 'paths'ERROR "), filename);
+                                continue;
+                            }
+
+                            strcpy(sw.ranges[f].paths[j].path, cJSON_GetObjectItem(pathItem, "path")->valuestring);
+                            strcpy(sw.ranges[f].paths[j].type, cJSON_GetObjectItem(pathItem, "type")->valuestring);
+                            sw.ranges[f].paths[j].required = cJSON_GetObjectItem(pathItem, "required")->valueint;
+
+                            ucs_log(LOG_FILE, LOG_INFO, "LOAD_INDEX", _("Path: %s, Type: %s, Required: %d"), sw.ranges[f].paths[j].path, sw.ranges[f].paths[j].type, sw.ranges[f].paths[j].required);
                     
+                        }
+                    }
                 }
-                loadindex2db(sw, db_path, json_hash);
             }
-        }        
+            loadindex2db(sw, db_path, json_hash);
+        }
     }
     free(buffer);
     cJSON_Delete(root);

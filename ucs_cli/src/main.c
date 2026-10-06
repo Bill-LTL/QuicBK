@@ -24,7 +24,7 @@ int main(int argc, char **argv) {
 
     char os_id[16] = {0};
     ucsb_scansys(os_id, sizeof(os_id));
-    ucsb_scanpackages(os_id);
+    //ucsb_scanpackages(os_id);
     ucsb_loadindex("index.json", "index.db");
     return 0;
     

@@ -2,43 +2,73 @@
     {
         "name": "Google Chrome",
         "id": "google_chrome",
-        "paths": [
+        "versions": [
             {
-                "path": ".config/google-chrome",
-                "type": "config",
-                "required": true
-            },
-            {
-                "path": ".cache/google-chrome",
-                "type": "cache",
-                "required": false
+                "range": "*",
+                "paths": [
+                    {
+                        "path": ".config/google-chrome",
+                        "type": "config",
+                        "required": true
+                    },
+                    {
+                        "path": ".cache/google-chrome",
+                        "type": "cache",
+                        "required": false
+                    }
+                ]
             }
         ]
     },
     {
         "name": "Visual Studio Code",
         "id": "vscode",
-        "paths": [
+        "versions": [
             {
-                "path": ".config/Code",
-                "type": "config",
-                "required": true
+                "range": "<2.0.0",
+                "paths": [
+                    {
+                        "path": ".config/Code",
+                        "type": "config",
+                        "required": true
+                    },
+                    {
+                        "path": ".vscode/extensions",
+                        "type": "extensions",
+                        "required": false
+                    }
+                ]
             },
             {
-                "path": ".vscode/extensions",
-                "type": "extensions",
-                "required": false
+                "range": ">=2.0.0",
+                "paths": [
+                    {
+                        "path": ".config/Code",
+                        "type": "config",
+                        "required": true
+                    },
+                    {
+                        "path": ".vscode/extensions",
+                        "type": "extensions",
+                        "required": false
+                    }
+                ]
             }
         ]
     },
     {
         "name": "Mozilla Firefox",
         "id": "mozilla_firefox",
-        "paths": [
+        "versions": [
             {
-                "path": ".mozilla/firefox",
-                "type": "confi",
-                "required": true
+                "range": "*",
+                "paths": [
+                    {
+                        "path": ".mozilla/firefox",
+                        "type": "config",
+                        "required": true
+                    }
+                ]
             }
         ]
     }

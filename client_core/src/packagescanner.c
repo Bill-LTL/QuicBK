@@ -83,20 +83,26 @@ OS_ID dsystem(char *os_id, size_t os_id_size)
 int scan_packages(OS_ID os_id) {
     switch (os_id)
     {
-    case ARCH:
-    
+    case ARCH:  
+
         break;
     case DEBIAN:
+
         break;
     case UBUNTU:
+
         break;
     case CENTOS:
+
         break;
     case FEDORA:
+
         break;
     case RHEL:
+
         break;
     case SUSE:
+    
         break;
 
     default:
