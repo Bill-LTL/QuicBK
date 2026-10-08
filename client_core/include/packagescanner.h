@@ -18,7 +18,16 @@ typedef enum {
     PKG_UNKNOWN
 } PackageManager;
 
+typedef struct {
+    char id[128];
+    char version[64];
+} PackageRecord;
+
 OS_ID dsystem(char *os_id, size_t os_id_size);
+int read_installed_packages(OS_ID os_id,
+                            PackageRecord *records,
+                            size_t max_records,
+                            size_t *count);
 int scan_packages(OS_ID os_id);
 
 #endif

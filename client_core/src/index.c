@@ -44,7 +44,7 @@ int loadindex(const char* filename, const char *db_path, char *json_hash) {
     }
     buffer[size] = '\0';
     fclose(file);
-    //---------------------------------------------------------------------------------
+    //-----------------------------------root------------------------------------------
     cJSON *root = cJSON_Parse(buffer);         //解析JSON數據
     if (root == NULL) {
         ucs_log(LOG_FILE, LOG_ERROR, "LOAD_INDEX", _("Failed to parse index file: %s"), filename);
@@ -68,7 +68,7 @@ int loadindex(const char* filename, const char *db_path, char *json_hash) {
             strcpy(sw.id, cJSON_GetObjectItem(rootitem, "id")->valuestring);
             strcpy(sw.name, cJSON_GetObjectItem(rootitem, "name")->valuestring);
             ucs_log(LOG_FILE, LOG_INFO, "LOAD_INDEX", _("ID: %s, Name: %s"), sw.id, sw.name);
-
+            //---------------------VERSIONS------------------------------------------------------------------------------------
             cJSON *versions = cJSON_GetObjectItem(rootitem, "versions");
             if (versions == NULL) {
                 versions = cJSON_GetObjectItem(rootitem, "ranges");
@@ -90,7 +90,7 @@ int loadindex(const char* filename, const char *db_path, char *json_hash) {
                     strcpy(sw.ranges[f].range, cJSON_GetObjectItem(versionItem, "range")->valuestring);
                     ucs_log(LOG_FILE, LOG_INFO, "LOAD_INDEX", _("Range: %s"), sw.ranges[f].range);
                 
-                    //---------------------PATHS---------------------
+                    //---------------------PATHS-------------------------------------------------------------------------------
                     cJSON *paths = cJSON_GetObjectItem(versionItem, "paths");  //解析PATHS數據
                     if(paths == NULL) {
                         ucs_log(LOG_FILE, LOG_ERROR, "LOAD_INDEX", _("%s Missing 'paths' "), sw.id);
@@ -123,4 +123,6 @@ int loadindex(const char* filename, const char *db_path, char *json_hash) {
     cJSON_Delete(root);
     return 0;
 }
+
+
 

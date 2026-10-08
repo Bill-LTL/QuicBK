@@ -30,6 +30,7 @@ SERVER_SRC = \
 CLIENTCORE_SRC = \
 	client_core/src/index.c \
 	client_core/src/storage_sqlite.c \
+	client_core/src/versioncompare.c \
 	client_core/src/packagescanner.c \
 	client_core/src/main.c \
 	common/utils.c \

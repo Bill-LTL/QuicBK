@@ -16,16 +16,14 @@ int main(int argc, char **argv) {
     
     ucs_log_set_callback(cli_log); // Set the callback for logging
     Command_line_output = 1; // Enable command line output for logging
-    
+    ucsb_loadindex("index.json", "index.db");
     setlocale(LC_ALL, "");
 
     bindtextdomain("ucsb", "./locale");
     textdomain("ucsb");
-
-    char os_id[16] = {0};
-    ucsb_scansys(os_id, sizeof(os_id));
+    ucsb_scanpackages();
     //ucsb_scanpackages(os_id);
-    ucsb_loadindex("index.json", "index.db");
+    
     return 0;
     
     
