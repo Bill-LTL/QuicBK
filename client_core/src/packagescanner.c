@@ -135,7 +135,7 @@ static int read_pacman_packages(const char *base_dir,
     }
 
     closedir(dir);
-    return total_seen > offset + *count ? 1 : 0;
+    return total_seen > offset + *count ? 1 : 0;// 此處判斷是否讀完文件（採用的位分段讀取）讀完返回0，未讀完返回1
 }
 
 static int read_apt_packages(const char *status_path,
@@ -202,7 +202,7 @@ static int read_apt_packages(const char *status_path,
     }
 
     fclose(fp);
-    return total_seen > offset + *count ? 1 : 0;
+    return total_seen > offset + *count ? 1 : 0;// 此處判斷是否讀完文件（採用的位分段讀取）讀完返回0，未讀完返回1
 }
 
 int read_installed_packages(OS_ID os_id,

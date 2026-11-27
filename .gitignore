@@ -12,3 +12,4 @@ build/
 ucs_server
 ucs_client
 *.log
+compile_commands.json

@@ -74,8 +74,8 @@ CLIENT_GUI = $(CLIENT_BUILD)/ucs-gui
 # Localization
 # =========================
 
-MO_zh_TW = locale/zh_TW/LC_MESSAGES/ucsb.mo
-MO_ja_JP = locale/ja_JP/LC_MESSAGES/ucsb.mo
+MO_zh_TW = locale/zh_TW/LC_MESSAGES/QuicBK.mo
+MO_ja_JP = locale/ja_JP/LC_MESSAGES/QuicBK.mo
 
 PO_zh_TW = locale/zh_TW/LC_MESSAGES/zh_TW.po
 PO_ja_JP = locale/ja_JP/LC_MESSAGES/ja_JP.po
@@ -245,6 +245,7 @@ clean:
 	rm -f $(CLIENTCORE_OBJ)
 	rm -f $(CLIENT_CLI_OBJ)
 	rm -f $(CLIENT_GUI_OBJ)
+	rm -f $(MO_FILES)
 
 	rm -rf $(SERVER_BUILD)
 	rm -rf $(CLIENT_BUILD)
