@@ -199,6 +199,7 @@ int sqlite_save_package_versions(const char *db_path,
         "os_id = excluded.os_id, "
         "updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now');";
     size_t i;
+    int rc;
 
     if (db_path == NULL || records == NULL || os_id == NULL) {
         return -1;
@@ -253,15 +254,23 @@ int sqlite_save_package_versions(const char *db_path,
     }
 
     sqlite3_finalize(stmt);
-    sqlite3_exec(db, "COMMIT;", NULL, NULL, NULL);
+    rc = sqlite3_exec(db, "COMMIT;", NULL, NULL, NULL);
+    if (rc != SQLITE_OK) {
+        sqlite3_exec(db, "ROLLBACK;", NULL, NULL, NULL);
+        sqlite3_close(db);
+        return -1;
+    }
     sqlite3_close(db);
 
     return 0;
 }
 
+
+
 int sqlite_load_package_versions(const char *db_path,
                                 PackageRecord *records,
                                 size_t max_records,
+                                size_t offset,
                                 size_t *count) {
     sqlite3 *db = NULL;
     sqlite3_stmt *stmt = NULL;
@@ -285,16 +294,23 @@ int sqlite_load_package_versions(const char *db_path,
     }
     sqlite_set_busy_timeout(db);
 
-    rc = sqlite3_prepare_v2(db,
-                             "SELECT package_name, raw_version FROM package_versions ORDER BY package_name;",
+    rc = sqlite3_prepare_v2(db, "SELECT package_name, raw_version"
+                                " FROM package_versions"
+                                " ORDER BY package_name"
+                                " LIMIT ? OFFSET ?;",
                              -1,
                              &stmt,
                              NULL);
     if (rc != SQLITE_OK) {
+        sqlite3_finalize(stmt);
         sqlite3_close(db);
         return -1;
     }
 
+    sqlite3_bind_int64(stmt, 1, (sqlite3_int64)(max_records + 1));
+    sqlite3_bind_int64(stmt, 2, (sqlite3_int64)offset);
+
+    int has_more = 0;
     while ((rc = sqlite3_step(stmt)) == SQLITE_ROW) {
         const unsigned char *package_name = sqlite3_column_text(stmt, 0);
         const unsigned char *raw_version = sqlite3_column_text(stmt, 1);
@@ -304,6 +320,7 @@ int sqlite_load_package_versions(const char *db_path,
         }
 
         if (n >= max_records) {
+            has_more = 1;
             break;
         }
 
@@ -315,11 +332,15 @@ int sqlite_load_package_versions(const char *db_path,
     sqlite3_finalize(stmt);
     sqlite3_close(db);
 
+    if (!has_more && rc != SQLITE_DONE) {
+        return -1;
+    }
+
     if (count != NULL) {
         *count = n;
     }
 
-    return 0;
+    return has_more == 0 ? 0 : 1;
 }
 
 int sqlite_get_package_version(const char *db_path,

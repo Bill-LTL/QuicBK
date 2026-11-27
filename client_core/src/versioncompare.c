@@ -70,6 +70,8 @@ static int compare_version_part_list(const char *left, const char *right) {
     char right_buf[128];
     char *left_tok = NULL;
     char *right_tok = NULL;
+    char *left_save = NULL;
+    char *right_save = NULL;
     int result = 0;
 
     if (left == NULL || right == NULL) {
@@ -79,8 +81,8 @@ static int compare_version_part_list(const char *left, const char *right) {
     snprintf(left_buf, sizeof(left_buf), "%s", left);
     snprintf(right_buf, sizeof(right_buf), "%s", right);
 
-    left_tok = strtok(left_buf, ".");
-    right_tok = strtok(right_buf, ".");
+    left_tok = strtok_r(left_buf, ".", &left_save);
+    right_tok = strtok_r(right_buf, ".", &right_save);
 
     while (left_tok != NULL || right_tok != NULL) {
         char left_seg[64] = {0};
@@ -88,12 +90,12 @@ static int compare_version_part_list(const char *left, const char *right) {
 
         if (left_tok != NULL) {
             snprintf(left_seg, sizeof(left_seg), "%s", left_tok);
-            left_tok = strtok(NULL, ".");
+            left_tok = strtok_r(NULL, ".", &left_save);
         }
 
         if (right_tok != NULL) {
             snprintf(right_seg, sizeof(right_seg), "%s", right_tok);
-            right_tok = strtok(NULL, ".");
+            right_tok = strtok_r(NULL, ".", &right_save);
         }
 
         result = compare_plain_tokens(left_seg, right_seg);
@@ -227,8 +229,14 @@ int compare_version_specs(const VersionSpec *left, const VersionSpec *right) {
     int upstream_cmp = 0;
     int release_cmp = 0;
 
-    if (left == NULL || right == NULL) {
+    if (left == NULL && right == NULL) {
         return 0;
+    }
+    if (left == NULL) {
+        return -1;
+    }
+    if (right == NULL) {
+        return 1;
     }
 
     upstream_cmp = compare_version_part_list(left->upstream, right->upstream);
@@ -257,12 +265,11 @@ int compare_version_strings(const char *left_raw, const char *right_raw) {
     if (left_raw == NULL && right_raw == NULL) {
         return 0;
     }
-
     if (parse_version_spec(left_raw == NULL ? "" : left_raw, &left) != 0) {
-        return 0;
+        return -1;
     }
     if (parse_version_spec(right_raw == NULL ? "" : right_raw, &right) != 0) {
-        return 0;
+        return -1;
     }
 
     return compare_version_specs(&left, &right);

@@ -1,6 +1,6 @@
-# Universal Config & Streaming Backup (UCSB) 系統設計規格書
+# Quic config Backup(QuicBK) 系統設計規格書
 
-本文件為 UCSB 項目的核心架構與需求規格書，旨在實現跨機器的配置按需路由（Config Routing）與無緩存流式系統備份（Streaming Backup）
+本文件為 QuicBK 項目的核心架構與需求規格書，旨在實現跨機器的配置按需路由（Config Routing）與無緩存流式系統備份（Streaming Backup）
 
 ---
 
@@ -45,7 +45,7 @@
 ## 四、 項目文件目錄架構 (File Directory)
 
 ```text
-ucsb/
+./
 ├── common/                # 共享定義（雙端引用）
 │   ├── protocol.h         # 定義封包結構(UCS_Header) 與消息類型常量
 │   ├── config_keys.h      # 定義各類配置文件的枚舉 ID (VIM, ZSH, etc.)
@@ -70,8 +70,6 @@ ucsb/
 ```
 
 ## 五、 日誌系統設計 (Logging System)
-
-為了確保系統的穩定性與可追溯性， UCSB 採用雙端獨立落地的日誌機制。日誌格式採用標準的「時間戳 | 級別 | 機器 | 行為 | 詳情」，方便後續使用 `grep` 進行檢索。
 
 ### 1. 服務端日誌 (Server-side Log)
 * **存放路徑**：`/data/ucs_manager/ucs_server.log`（以及寫入 SQLite 的 `SystemLog` 表中進行雙重備份）。

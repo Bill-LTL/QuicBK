@@ -43,18 +43,21 @@ static void trim_spaces(char *s) {
 static int add_package_record(PackageRecord *records,
                              size_t max_records,
                              size_t *count,
+                             size_t offset,
+                             size_t *total_seen,
                              const char *id,
                              const char *version) {
-    if (records == NULL || count == NULL) {
+    if (records == NULL || count == NULL || total_seen == NULL) {
         return -1;
     }
-    if (*count >= max_records) {
-        return 0;
+
+    if (*total_seen >= offset && *count < max_records) {
+        snprintf(records[*count].id, sizeof(records[*count].id), "%s", id);
+        snprintf(records[*count].version, sizeof(records[*count].version), "%s", version);
+        (*count)++;
     }
 
-    snprintf(records[*count].id, sizeof(records[*count].id), "%s", id);
-    snprintf(records[*count].version, sizeof(records[*count].version), "%s", version);
-    (*count)++;
+    (*total_seen)++;
 
     return 0;
 }
@@ -62,12 +65,14 @@ static int add_package_record(PackageRecord *records,
 static int read_pacman_packages(const char *base_dir,
                                 PackageRecord *records,
                                 size_t max_records,
+                                size_t offset,
                                 size_t *count) {
     DIR *dir = opendir(base_dir);
     if (dir == NULL) {
-        return 0;
+        return -1;
     }
 
+    size_t total_seen = 0;
     struct dirent *entry;
     while ((entry = readdir(dir)) != NULL) {
         if (strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0) {
@@ -115,7 +120,12 @@ static int read_pacman_packages(const char *base_dir,
             }
 
             if (name[0] != '\0' && version[0] != '\0') {
-                add_package_record(records, max_records, count, name, version);
+                if (add_package_record(records, max_records, count, offset,
+                                       &total_seen, name, version) != 0) {
+                    fclose(fp);
+                    closedir(dir);
+                    return -1;
+                }
                 name[0] = '\0';
                 version[0] = '\0';
             }
@@ -125,18 +135,20 @@ static int read_pacman_packages(const char *base_dir,
     }
 
     closedir(dir);
-    return 0;
+    return total_seen > offset + *count ? 1 : 0;
 }
 
 static int read_apt_packages(const char *status_path,
                             PackageRecord *records,
                             size_t max_records,
+                            size_t offset,
                             size_t *count) {
     FILE *fp = fopen(status_path, "r");
     if (fp == NULL) {
-        return 0;
+        return -1;
     }
 
+    size_t total_seen = 0;
     char name[128] = {0};
     char version[64] = {0};
     char line[256];
@@ -146,7 +158,11 @@ static int read_apt_packages(const char *status_path,
 
         if (strncmp(line, "Package:", 8) == 0) {
             if (name[0] != '\0' && version[0] != '\0') {
-                add_package_record(records, max_records, count, name, version);
+                if (add_package_record(records, max_records, count, offset,
+                                       &total_seen, name, version) != 0) {
+                    fclose(fp);
+                    return -1;
+                }
                 name[0] = '\0';
                 version[0] = '\0';
             }
@@ -166,7 +182,11 @@ static int read_apt_packages(const char *status_path,
 
         if (line[0] == '\0') {
             if (name[0] != '\0' && version[0] != '\0') {
-                add_package_record(records, max_records, count, name, version);
+                if (add_package_record(records, max_records, count, offset,
+                                       &total_seen, name, version) != 0) {
+                    fclose(fp);
+                    return -1;
+                }
                 name[0] = '\0';
                 version[0] = '\0';
             }
@@ -174,27 +194,33 @@ static int read_apt_packages(const char *status_path,
     }
 
     if (name[0] != '\0' && version[0] != '\0') {
-        add_package_record(records, max_records, count, name, version);
+        if (add_package_record(records, max_records, count, offset,
+                               &total_seen, name, version) != 0) {
+            fclose(fp);
+            return -1;
+        }
     }
 
     fclose(fp);
-    return 0;
+    return total_seen > offset + *count ? 1 : 0;
 }
 
 int read_installed_packages(OS_ID os_id,
                             PackageRecord *records,
                             size_t max_records,
+                            size_t offset,
                             size_t *count) {
-    if (count != NULL) {
-        *count = 0;
+    if (records == NULL || max_records == 0 || count == NULL) {
+        return -1;
     }
+    *count = 0;
 
     switch (os_id) {
         case ARCH:
-            return read_pacman_packages("/var/lib/pacman/local", records, max_records, count);
+            return read_pacman_packages("/var/lib/pacman/local", records, max_records, offset, count);
         case DEBIAN:
         case UBUNTU:
-            return read_apt_packages("/var/lib/dpkg/status", records, max_records, count);
+            return read_apt_packages("/var/lib/dpkg/status", records, max_records, offset, count);
         case CENTOS:
         case FEDORA:
         case RHEL:
@@ -277,20 +303,27 @@ OS_ID dsystem(char *os_id, size_t os_id_size)
 
 int scan_packages(OS_ID os_id) {
     PackageRecord packages[256];
-    size_t count = 0;
+    size_t count;
+    size_t offset = 0;
+    int rc;
 
-    if (read_installed_packages(os_id, packages, 256, &count) != 0) {
-        ucs_log(LOG_FILE, LOG_ERROR, "PACKAGE_SCANNER", _("Failed to scan installed packages"));
-        return -1;
-    }
+    do {
+        rc = read_installed_packages(os_id, packages, 256, offset, &count);
+        if (rc < 0) {
+            ucs_log(LOG_FILE, LOG_ERROR, "PACKAGE_SCANNER", _("Failed to scan installed packages"));
+            return -1;
+        }
 
-    for (size_t i = 0; i < count; i++) {
-        ucs_log(LOG_FILE, LOG_INFO,
-                "PACKAGE_SCANNER",
-                _("Found id=%s version=%s"),
-                packages[i].id,
-                packages[i].version);
-    }
+        for (size_t i = 0; i < count; i++) {
+            ucs_log(LOG_FILE, LOG_INFO,
+                    "PACKAGE_SCANNER",
+                    _("Found id=%s version=%s"),
+                    packages[i].id,
+                    packages[i].version);
+        }
+
+        offset += count;
+    } while (rc == 1);
 
     return 0;
 }

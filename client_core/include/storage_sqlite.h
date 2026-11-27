@@ -21,6 +21,7 @@ int sqlite_save_package_versions(const char *db_path,
 int sqlite_load_package_versions(const char *db_path,
                                 PackageRecord *records,
                                 size_t max_records,
+                                size_t offset,
                                 size_t *count);
 int sqlite_upsert_package_version(const char *db_path,
                                  const char *package_name,

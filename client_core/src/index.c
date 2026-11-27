@@ -9,8 +9,6 @@
 #include "utils.h"
 #include "index.h"
 
-
-
 int loadindex(const char* filename, const char *db_path, char *json_hash) {
     //---------------------------------------------------------------------------------
     FILE *file = fopen(filename, "r");
@@ -45,7 +43,7 @@ int loadindex(const char* filename, const char *db_path, char *json_hash) {
     buffer[size] = '\0';
     fclose(file);
     //-----------------------------------root------------------------------------------
-    cJSON *root = cJSON_Parse(buffer);         //解析JSON數據
+    cJSON *root = cJSON_Parse(buffer);         //解析JSON數據，不使用遞歸處理
     if (root == NULL) {
         ucs_log(LOG_FILE, LOG_ERROR, "LOAD_INDEX", _("Failed to parse index file: %s"), filename);
         free(buffer);
@@ -80,6 +78,7 @@ int loadindex(const char* filename, const char *db_path, char *json_hash) {
             else{
                 sw.rangeCount = cJSON_GetArraySize(versions);
                 for(int f = 0; f < cJSON_GetArraySize(versions); f++) {    //遍歷 versions 陣列(軟件陣列下級)
+			
                     cJSON *versionItem = cJSON_GetArrayItem(versions, f);
 
                     if (!cJSON_IsString(cJSON_GetObjectItem(versionItem, "range"))) {
@@ -124,5 +123,10 @@ int loadindex(const char* filename, const char *db_path, char *json_hash) {
     return 0;
 }
 
+/*
+int cjsonread(char *object){
 
-
+	cJSON *item = object;
+}
+該json解析經過着重思考無需使用遞歸，無需求，無必要
+*/
